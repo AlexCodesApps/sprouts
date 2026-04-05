@@ -9,6 +9,8 @@ SproutEventLoop * sprout_event_loop_create();
 /* destroys all sprouts inside */
 void sprout_event_loop_destroy(SproutEventLoop * loop);
 int sprout_event_loop_is_empty(SproutEventLoop * loop);
+/* returns 0 when empty */
+int sprout_event_loop_pump(SproutEventLoop * loop);
 void sprout_event_loop_run(SproutEventLoop * loop);
 Sprout * sprout_create(SproutEventLoop * loop, SproutEntry entry, void * data);
 SproutEventLoop * sprout_get_event_loop(Sprout * sprout);

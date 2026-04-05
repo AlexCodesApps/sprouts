@@ -20,7 +20,7 @@ struct Sprout {
 	void * rsp;
 	size_t stack_size;
 	Sprout * next;
-	void * finished_payload;
+	void * payload;
 	unsigned char finished;
 };
 
@@ -153,7 +153,7 @@ SproutEventLoop * sprout_event_loop_create() {
 }
 
 static void sprout_entry(Sprout * sprout, SproutEntry entry, void * data) {
-	sprout->finished_payload = entry(sprout, data);
+	sprout->payload = entry(sprout, data);
 	save_context(sprout, SPROUT_YIELD_EXIT);
 }
 
@@ -171,7 +171,7 @@ Sprout * sprout_create(SproutEventLoop * loop, SproutEntry entry, void * data) {
 	sprout->stack = stack;
 	sprout->stack_size = STACK_SIZE;
 	sprout->finished = 0;
-	sprout->finished_payload = NULL;
+	sprout->payload = NULL;
 	void ** top = (void **)((unsigned char *)stack + STACK_SIZE);
 	stack = top;
 	*(--stack) = sprout_entry;
@@ -202,6 +202,11 @@ int sprout_event_loop_is_empty(SproutEventLoop * loop) {
 	return loop->remaining == 0;
 }
 
+int sprout_event_loop_pump(SproutEventLoop * loop) {
+	pump_loop(loop);
+	return loop->remaining != 0;
+}
+
 void sprout_event_loop_run(SproutEventLoop * loop) {
 	while (loop->head) {
 		pump_loop(loop);
@@ -227,7 +232,7 @@ void * sprout_wait(Sprout * sprout) {
 	while (!sprout->finished) {
 		pump_loop(sprout->loop);
 	}
-	void * payload = sprout->finished_payload;
+	void * payload = sprout->payload;
 	destroy_sprout(sprout);
 	return payload;
 }
