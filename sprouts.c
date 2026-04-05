@@ -108,8 +108,6 @@ void switch_context(Sprout * sprout, void * rsp, SproutYieldCode code) {
 ASMDECL void save_context(Sprout * sprout, SproutYieldCode code) {
 	asm(
 		"pushq %rdi\n"
-		"pushq %rsi\n"
-		"pushq %rdx\n"
 		"pushq %rbp\n"
 		"pushq %rbx\n"
 		"pushq %r12\n"
@@ -131,9 +129,9 @@ ASMDECL void restore_context(void * rsp) {
 		"popq %r12\n"
 		"popq %rbx\n"
 		"popq %rbp\n"
-		"popq %rdx\n"
-		"popq %rsi\n"
 		"popq %rdi\n"
+		"movq %r13, %rdx\n"
+		"movq %r12, %rsi\n"
 		"ret\n"
 	);
 }
@@ -176,15 +174,14 @@ Sprout * sprout_create(SproutEventLoop * loop, SproutEntry entry, void * data) {
 	sprout->finished_payload = NULL;
 	void ** top = (void **)((unsigned char *)stack + STACK_SIZE);
 	stack = top;
-	*(stack--) = sprout_entry;
-	*(stack--) = sprout;
-	*(stack--) = entry;
-	*(stack--) = data;
-	*(stack--) = 0;
-	*(stack--) = 0;
-	*(stack--) = 0;
-	*(stack--) = 0;
-	*(stack--) = 0;
+	*(--stack) = sprout_entry;
+	*(--stack) = sprout;
+	*(--stack) = 0;
+	*(--stack) = 0;
+	*(--stack) = entry;
+	*(--stack) = data;
+	*(--stack) = 0;
+	*(--stack) = 0;
 	sprout->rsp = stack;
 	if (!loop->head) {
 		loop->head = sprout;
